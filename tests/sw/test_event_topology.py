@@ -215,8 +215,10 @@ class TestTopologyHXData(unittest.TestCase):
                 inputs,
                 params,
             )
-            lif2_spikes = spikes["lif2"][spikes["lif2"].internal]
-            return jnp.sum(lif2_spikes.time), spikes
+            lif2_spikes = spikes["lif2"]
+            return jnp.sum(
+                jnp.where(lif2_spikes.internal, lif2_spikes.time, 0.0)
+            ), spikes
 
         # Compute gradients w.r.t. mock spikes
         (mock_loss, mock_spikes), mock_grads = jax.value_and_grad(
